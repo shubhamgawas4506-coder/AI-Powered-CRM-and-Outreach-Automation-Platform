@@ -16,6 +16,7 @@ import argparse
 import logging
 import os
 import threading
+import automation.scrapers.sources
 from multiprocessing import Process, Semaphore
 
 from automation.scrapers import registry

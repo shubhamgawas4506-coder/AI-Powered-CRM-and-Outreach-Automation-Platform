@@ -40,7 +40,7 @@ INSERT INTO sources (id, name, base_url, is_enabled, permitted_use_note, status)
     ('hackathons', 'Devpost & Unstop', 'https://unstop.com', true, 'Student hackathon competitions', 'healthy'),
     ('college_tpo', 'TPO Public Directories', 'https://colleges.example.edu', true, 'Official college placement contacts', 'healthy'),
     ('startups', 'YCombinator Workatastartup', 'https://workatastartup.com', true, 'Early stage founder hiring', 'healthy'),
-    ('mlh', 'Major League Hacking', 'https://mlh.io/seasons/2025/events', true, 'Public MLH hackathon event listings', 'healthy')
+    ('mlh', 'Major League Hacking', 'https://www.mlh.com/seasons/2027/events', true, 'Public MLH hackathon event listings', 'healthy')
 ON CONFLICT (id) DO NOTHING;
 
 -- 3. Insert Demo Organizations

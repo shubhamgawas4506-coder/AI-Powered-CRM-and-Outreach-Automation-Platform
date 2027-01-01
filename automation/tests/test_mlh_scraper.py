@@ -1,6 +1,6 @@
 from pathlib import Path
 
-import pytest
+from fastapi.testclient import TestClient
 
 from automation.scrapers.base import BaseScraper
 from automation.scrapers.registry import _SCRAPER_CLASS_MAP
@@ -19,18 +19,29 @@ def test_parse_mlh_fixture():
     scraper = MLHScraper()
     results = scraper.parse(FIXTURE.read_text(encoding="utf-8"))
 
-    assert len(results) == 2
-    assert results[0] == {
-        "organization_name": "Major League Hacking",
-        "title": "Hack Summit",
-        "description": "A three-day student innovation hackathon.",
-        "event_location": "San Francisco, CA",
-        "event_start_date": "2025-03-14",
-        "event_end_date": "2025-03-16",
-        "source_url": "https://mlh.io/seasons/2025/events/123-hack-summit",
-        "opportunity_type": "hackathon",
-        "source_name": "mlh",
-    }
+    assert len(results) >= 48
+    first = results[0]
+    assert first["organization_name"] == "Major League Hacking"
+    assert first["title"]
+    assert first["description"]
+    assert first["event_location"] == "Montreal, Quebec"
+    assert first["event_start_date"] == "2027-01-08"
+    assert first["event_end_date"] == "2027-01-09"
+    assert first["source_url"] == "https://www.mlh.com/events/brebeufhx-10-0"
+    assert first["opportunity_type"] == "hackathon"
+    assert first["source_name"] == "mlh"
+
+
+def test_application_startup_registers_mlh_scraper():
+    from backend.app.main import app
+
+    original = _SCRAPER_CLASS_MAP["mlh"]
+    _SCRAPER_CLASS_MAP["mlh"] = None
+    try:
+        with TestClient(app):
+            assert _SCRAPER_CLASS_MAP["mlh"] is MLHScraper
+    finally:
+        _SCRAPER_CLASS_MAP["mlh"] = original
 
 
 def test_parse_uses_base_url_for_relative_links():

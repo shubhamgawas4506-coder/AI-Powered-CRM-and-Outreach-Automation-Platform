@@ -337,6 +337,13 @@ def register_scraper(source_id: str, scraper_cls: Type[BaseScraper]) -> None:
     )
 
 
+def register_builtin_scrapers() -> None:
+    """Loads built-in scraper implementations during application startup."""
+    from automation.scrapers.sources.mlh import MLHScraper
+
+    register_scraper("mlh", MLHScraper)
+
+
 def run_scraper(
     source_id: str,
     conn: Optional[psycopg.Connection] = None,

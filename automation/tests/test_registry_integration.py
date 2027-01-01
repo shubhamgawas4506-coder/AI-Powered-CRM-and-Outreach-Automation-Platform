@@ -59,7 +59,7 @@ _SEED_ENABLED_ROWS: List[tuple] = [
     ("college_tpo", "TPO Public Directories",      "https://colleges.example.edu",        True, "healthy"),
     ("hackathons",  "Devpost & Unstop",            "https://unstop.com",                  True, "healthy"),
     ("internshala", "Internshala",                 "https://internshala.com",             True, "healthy"),
-    ("mlh",         "Major League Hacking",        "https://mlh.io/seasons/2025/events", True, "healthy"),
+    ("mlh",         "Major League Hacking",        "https://www.mlh.com/seasons/2027/events", True, "healthy"),
     ("naukri",      "Naukri Freshers",             "https://www.naukri.com/fresher-jobs", True, "healthy"),
     ("startups",    "YCombinator Workatastartup",  "https://workatastartup.com",          True, "healthy"),
     ("workindia",   "WorkIndia",                   "https://www.workindia.in",             True, "healthy"),

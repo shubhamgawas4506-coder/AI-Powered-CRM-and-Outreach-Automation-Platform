@@ -528,7 +528,7 @@ class TestLoadRegistryFromDb:
             "naukri": "https://naukri.com",
             "apna": "https://apna.co",
             "hackathons": "https://unstop.com",
-            "mlh": "https://mlh.io/seasons/2025/events",
+            "mlh": "https://www.mlh.com/seasons/2027/events",
             "college_tpo": "https://colleges.example.edu",
             "startups": "https://workatastartup.com",
             "workindia": "https://www.workindia.in",

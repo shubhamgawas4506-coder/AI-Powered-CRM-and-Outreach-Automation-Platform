@@ -2,6 +2,7 @@
 MLH public hackathon event scraper.
 """
 
+import json
 import re
 from datetime import datetime
 from typing import Any, Dict, Iterable, List, Optional
@@ -24,7 +25,7 @@ class MLHScraper(BaseScraper):
     def __init__(
         self,
         source_id: str = "mlh",
-        base_url: str = "https://mlh.io/seasons/2025/events",
+        base_url: str = "https://www.mlh.com/seasons/2027/events",
         snapshot_dir: str = "snapshots",
     ) -> None:
         super().__init__(source_id, base_url, snapshot_dir)
@@ -178,6 +179,92 @@ class MLHScraper(BaseScraper):
 
     def parse(self, content: str) -> List[Dict[str, Any]]:
         soup = BeautifulSoup(content, "html.parser")
+        page_script = soup.find("script", attrs={"data-page": "app"})
+        if page_script is not None:
+            try:
+                page_data = json.loads(page_script.string or "")
+                props = page_data.get("props", {})
+                page_description = props.get("description", "")
+                json_events = []
+                for key in ("upcomingEvents", "pastEvents"):
+                    json_events.extend(props.get(key, []) or [])
+
+                results: List[Dict[str, Any]] = []
+                seen = set()
+                for event in json_events:
+                    if not isinstance(event, dict):
+                        continue
+                    event_key = event.get("id") or event.get("slug") or event.get("name")
+                    if not event_key or event_key in seen:
+                        continue
+                    seen.add(event_key)
+
+                    title = str(event.get("name") or "").strip()
+                    if not title:
+                        continue
+
+                    location = str(event.get("location") or "").strip()
+                    if not location:
+                        venue = event.get("venueAddress") or {}
+                        if isinstance(venue, dict):
+                            location = ", ".join(
+                                str(venue.get(key)).strip()
+                                for key in ("city", "state", "country")
+                                if venue.get(key)
+                            )
+
+                    description = str(
+                        event.get("description")
+                        or event.get("summary")
+                        or ""
+                    ).strip()
+                    if not description:
+                        description_parts = []
+                        format_label = str(event.get("formatLabel") or "").strip()
+                        if format_label:
+                            description_parts.append(format_label)
+                        custom_fields = event.get("customFields") or {}
+                        if isinstance(custom_fields, dict):
+                            focus = custom_fields.get("hackathon_focus") or []
+                            if isinstance(focus, list) and focus:
+                                description_parts.append(
+                                    "Hackathon focus: " + ", ".join(str(item) for item in focus)
+                                )
+                        description = ". ".join(description_parts) or page_description
+
+                    start_value = str(event.get("startsAt") or "").strip()
+                    end_value = str(event.get("endsAt") or "").strip()
+                    start_date = start_value[:10] if re.match(r"\d{4}-\d{2}-\d{2}", start_value) else ""
+                    end_date = end_value[:10] if re.match(r"\d{4}-\d{2}-\d{2}", end_value) else ""
+
+                    relative_url = str(event.get("url") or "").strip()
+                    if relative_url.endswith("/prizes"):
+                        relative_url = relative_url[: -len("/prizes")]
+                    source_url = urljoin(self.base_url, relative_url) if relative_url else self.base_url
+
+                    organization_name = str(event.get("organizationName") or "").strip()
+                    if not organization_name:
+                        organization_name = "Major League Hacking"
+
+                    results.append(
+                        {
+                            "organization_name": organization_name,
+                            "title": title,
+                            "description": description,
+                            "event_location": location,
+                            "event_start_date": start_date,
+                            "event_end_date": end_date,
+                            "source_url": source_url,
+                            "opportunity_type": "hackathon",
+                            "source_name": "mlh",
+                        }
+                    )
+
+                if results:
+                    return results
+            except (json.JSONDecodeError, AttributeError, TypeError):
+                pass
+
         cards: List[Tag] = []
 
         selectors = (

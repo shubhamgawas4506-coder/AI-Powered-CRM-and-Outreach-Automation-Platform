@@ -53,6 +53,8 @@ _SCRAPER_CLASS_MAP: Dict[str, Optional[Type[BaseScraper]]] = {
     "hackathons": None,    # BE-30
     "college_tpo": None,   # BE-31
     "startups": None,      # BE-32
+    "yc_jobs": None,       # BE-82
+
 }
 
 

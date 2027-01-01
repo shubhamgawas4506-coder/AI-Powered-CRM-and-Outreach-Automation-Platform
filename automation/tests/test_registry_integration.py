@@ -62,12 +62,14 @@ _SEED_ENABLED_ROWS: List[tuple] = [
     ("naukri",      "Naukri Freshers",             "https://www.naukri.com/fresher-jobs", True, "healthy"),
     ("startups",    "YCombinator Workatastartup",  "https://workatastartup.com",          True, "healthy"),
     ("workindia",   "WorkIndia",                   "https://www.workindia.in",             True, "healthy"),
+    ("yc_jobs",     "Y Combinator Jobs",           "https://www.ycombinator.com/jobs",     True, "healthy"),
 ]
 
 # All source IDs present in the seed (enabled + disabled)
 _ALL_SEED_SOURCE_IDS = {
     "internshala", "naukri", "apna", "workindia",
     "shine", "hackathons", "college_tpo", "startups",
+    "yc_jobs",
 }
 
 # Source IDs that are enabled=TRUE in the seed
@@ -280,16 +282,25 @@ class TestGetScraperClassWithSeedData:
     with seed-realistic DB rows.
     """
 
-    def test_all_enabled_healthy_seed_sources_reach_not_implemented_error(self):
+    def test_unimplemented_enabled_sources_reach_not_implemented_error(self):
         """
-        All 7 enabled seed sources pass the DB gate and reach
-        NotImplementedError (because no scraper class is registered yet).
+        Enabled healthy sources without implemented scrapers
+        must raise NotImplementedError.
+        Implemented scrapers should resolve successfully.
         """
         pending = {k for k in _ENABLED_SEED_SOURCE_IDS if _SCRAPER_CLASS_MAP[k] is None}
         for source_id in pending:
             conn = _seed_conn()
-            with pytest.raises(NotImplementedError, match="not been implemented yet"):
-                get_scraper_class(source_id, conn=conn)
+
+            if _SCRAPER_CLASS_MAP.get(source_id) is not None:
+                scraper_cls = get_scraper_class(source_id, conn=conn)
+                assert scraper_cls is _SCRAPER_CLASS_MAP[source_id]
+            else:
+                with pytest.raises(
+                    NotImplementedError,
+                    match="not been implemented yet"
+                ):
+                    get_scraper_class(source_id, conn=conn)
 
     def test_disabled_seed_source_rejected_at_db_gate(self):
         """

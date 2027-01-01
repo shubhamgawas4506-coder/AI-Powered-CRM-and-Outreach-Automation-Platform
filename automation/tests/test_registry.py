@@ -528,10 +528,12 @@ class TestLoadRegistryFromDb:
             "naukri": "https://naukri.com",
             "apna": "https://apna.co",
             "hackathons": "https://unstop.com",
+            "mlh": "https://www.mlh.com/seasons/2027/events",
             "college_tpo": "https://colleges.example.edu",
             "startups": "https://workatastartup.com",
             "workindia": "https://www.workindia.in",
             "shine": "https://shine.com",
+            "github_hiring": "https://github.com/SimplifyJobs/New-Grad-Positions",
         }
         return [(sid, sid.title(), urls.get(sid, "https://example.com"), True, "healthy")
                 for sid in source_ids]
@@ -632,4 +634,3 @@ class TestLoadRegistryFromDb:
             assert entry["scraper_cls"] is MockCls
         finally:
             _SCRAPER_CLASS_MAP["college_tpo"] = original
-

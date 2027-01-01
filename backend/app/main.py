@@ -30,6 +30,7 @@ from backend.app.api.v1.suppression import router as suppression_router
 from backend.app.api.v1.webhooks import router as webhooks_router
 from backend.app.api.v1.callbacks import router as callbacks_router
 from backend.app.api.v1.error_center import router as error_center_router
+from automation.scrapers.registry import register_builtin_scrapers
 
 logger = logging.getLogger(__name__)
 
@@ -66,6 +67,7 @@ async def lifespan(app: FastAPI):
     """Manage application startup and shutdown."""
 
     setup_logging()
+    register_builtin_scrapers()
     yield
 
 

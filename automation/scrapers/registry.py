@@ -56,6 +56,7 @@ _SCRAPER_CLASS_MAP: Dict[str, Optional[Type[BaseScraper]]] = {
     "college_tpo": None,   # BE-31
     "startups": None,      # BE-32
     "github_hiring": GitHubHiringScraper,  # BE-90
+    "mlh": None,           # BE-88
 }
 
 
@@ -338,6 +339,13 @@ def register_scraper(source_id: str, scraper_cls: Type[BaseScraper]) -> None:
     logger.info(
         "Registered scraper class %s for source '%s'.", scraper_cls.__name__, key
     )
+
+
+def register_builtin_scrapers() -> None:
+    """Loads built-in scraper implementations during application startup."""
+    from automation.scrapers.sources.mlh import MLHScraper
+
+    register_scraper("mlh", MLHScraper)
 
 
 def run_scraper(

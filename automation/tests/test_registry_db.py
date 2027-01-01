@@ -129,12 +129,14 @@ _SEED_ENABLED = [
     ("college_tpo", "TPO Public Directories",     "https://colleges.example.edu"),
     ("hackathons",  "Devpost & Unstop",           "https://unstop.com"),
     ("internshala", "Internshala",                "https://internshala.com"),
+    ("mlh",         "Major League Hacking",       "https://www.mlh.com/seasons/2027/events"),
     ("naukri",      "Naukri Freshers",            "https://www.naukri.com/fresher-jobs"),
     ("startups",    "YCombinator Workatastartup", "https://workatastartup.com"),
     ("workindia",   "WorkIndia",                  "https://www.workindia.in"),
 ]
 _SEED_DISABLED = [
     ("shine", "Shine Freshers", "https://www.shine.com"),
+    ("github_hiring", "GitHub Hiring", "https://github.com/SimplifyJobs/New-Grad-Positions"),
 ]
 
 

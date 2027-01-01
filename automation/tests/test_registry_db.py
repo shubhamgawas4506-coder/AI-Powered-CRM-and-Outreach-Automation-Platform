@@ -136,6 +136,7 @@ _SEED_ENABLED = [
 ]
 _SEED_DISABLED = [
     ("shine", "Shine Freshers", "https://www.shine.com"),
+    ("github_hiring", "GitHub Hiring", "https://github.com/SimplifyJobs/New-Grad-Positions"),
 ]
 
 

@@ -533,6 +533,7 @@ class TestLoadRegistryFromDb:
             "startups": "https://workatastartup.com",
             "workindia": "https://www.workindia.in",
             "shine": "https://shine.com",
+            "github_hiring": "https://github.com/SimplifyJobs/New-Grad-Positions",
         }
         return [(sid, sid.title(), urls.get(sid, "https://example.com"), True, "healthy")
                 for sid in source_ids]

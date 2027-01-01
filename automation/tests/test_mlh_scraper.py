@@ -19,10 +19,10 @@ def test_parse_mlh_fixture():
     scraper = MLHScraper()
     results = scraper.parse(FIXTURE.read_text(encoding="utf-8"))
 
-    assert len(results) >= 48
+    assert len(results) == 48
     first = results[0]
     assert first["organization_name"] == "Major League Hacking"
-    assert first["title"]
+    assert first["title"] == "BrébeufHx 10.0"
     assert first["description"]
     assert first["event_location"] == "Montreal, Quebec"
     assert first["event_start_date"] == "2027-01-08"
@@ -30,6 +30,11 @@ def test_parse_mlh_fixture():
     assert first["source_url"] == "https://www.mlh.com/events/brebeufhx-10-0"
     assert first["opportunity_type"] == "hackathon"
     assert first["source_name"] == "mlh"
+
+
+def test_mlh_scraper_defaults_to_official_2027_page():
+    scraper = MLHScraper()
+    assert scraper.base_url == "https://www.mlh.com/seasons/2027/events"
 
 
 def test_application_startup_registers_mlh_scraper():
@@ -49,12 +54,12 @@ def test_parse_uses_base_url_for_relative_links():
     html = """
     <div class="event">
       <a href="/events/test"><h3 class="event-name">Test Hack</h3></a>
-      <time datetime="2025-09-20">September 20, 2025</time>
+      <time datetime="2027-09-20">September 20, 2027</time>
       <p class="event-hackathon-location">Remote</p>
     </div>
     """
     result = scraper.parse(html)
 
     assert result[0]["source_url"] == "https://example.com/events/test"
-    assert result[0]["event_start_date"] == "2025-09-20"
-    assert result[0]["event_end_date"] == "2025-09-20"
+    assert result[0]["event_start_date"] == "2027-09-20"
+    assert result[0]["event_end_date"] == "2027-09-20"

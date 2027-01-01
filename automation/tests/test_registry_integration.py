@@ -69,6 +69,7 @@ _SEED_ENABLED_ROWS: List[tuple] = [
 _ALL_SEED_SOURCE_IDS = {
     "internshala", "naukri", "apna", "workindia",
     "shine", "hackathons", "college_tpo", "startups", "mlh",
+    "github_hiring",
 }
 
 # Source IDs that are enabled=TRUE in the seed
@@ -287,7 +288,7 @@ class TestGetScraperClassWithSeedData:
         reach NotImplementedError.
         """
         for source_id in _ENABLED_SEED_SOURCE_IDS:
-            if source_id == "mlh":
+            if source_id in {"mlh", "workindia"}:
                 continue
             conn = _seed_conn()
             with pytest.raises(NotImplementedError, match="not been implemented yet"):

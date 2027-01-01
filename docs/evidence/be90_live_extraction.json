@@ -1,0 +1,60 @@
+{
+  "verified_at": "2027-01-01T10:20:56.405432+00:00",
+  "repository": "https://github.com/SimplifyJobs/New-Grad-Positions",
+  "total_jobs": 628,
+  "missing_descriptions": 628,
+  "missing_experience_min": 628,
+  "missing_experience_max": 628,
+  "sample_records": [
+    {
+      "organization_name": "Phenom People",
+      "title": "Product Development Engineer 1 - AI-Native",
+      "description": "",
+      "experience_min": null,
+      "experience_max": null,
+      "location": "Horsham, PA",
+      "source_url": "https://careers.phenom.com/global/en/job/P-104781?utm_source=Simplify&ref=Simplify",
+      "source_name": "github_hiring"
+    },
+    {
+      "organization_name": "Achievers",
+      "title": "Junior Software Engineer",
+      "description": "",
+      "experience_min": null,
+      "experience_max": null,
+      "location": "Toronto, ON, Canada",
+      "source_url": "https://jobs.lever.co/achievers/fce30ae7-2bfc-4853-862b-fe6ab337feed/apply?utm_source=Simplify&ref=Simplify",
+      "source_name": "github_hiring"
+    },
+    {
+      "organization_name": "Loop",
+      "title": "AI Software Engineer New Grad",
+      "description": "",
+      "experience_min": null,
+      "experience_max": null,
+      "location": "SF",
+      "source_url": "https://ats.rippling.com/loop/jobs/c1fe1348-1e2e-4678-85d9-8d4c6bca498c?utm_source=Simplify&ref=Simplify",
+      "source_name": "github_hiring"
+    },
+    {
+      "organization_name": "Loop",
+      "title": "AI Software Engineer New Grad",
+      "description": "",
+      "experience_min": null,
+      "experience_max": null,
+      "location": "Chicago, IL",
+      "source_url": "https://ats.rippling.com/loop/jobs/a093ba53-8fd1-4b30-b44b-624e3c285e16?utm_source=Simplify&ref=Simplify",
+      "source_name": "github_hiring"
+    },
+    {
+      "organization_name": "Loop",
+      "title": "AI Software Engineer New Grad",
+      "description": "",
+      "experience_min": null,
+      "experience_max": null,
+      "location": "NYC",
+      "source_url": "https://ats.rippling.com/loop/jobs/533fb89e-0bd4-46d9-aaed-63c0391a9ee2?utm_source=Simplify&ref=Simplify",
+      "source_name": "github_hiring"
+    }
+  ]
+}

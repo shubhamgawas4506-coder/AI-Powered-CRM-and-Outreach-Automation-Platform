@@ -30,7 +30,7 @@ Every new intern starts with at least one **Size S** warm-up task to guarantee a
 | **FE-11** | Lead detail drawer (provenance, score reasons) | M | `src/pages/LeadPipeline/LeadDetailDrawer.jsx` | FE-09 |
 | **FE-12** | Kanban view toggle | M | `src/pages/LeadPipeline/LeadKanban.jsx` | FE-09 |
 | **FE-13** | Score badge with reason-code tooltip | S | `src/components/score/` | FE-04 |
-| **FE-14** | "My Leads" page and claim/assign button | M | `src/pages/MyLeads/` | FE-09 |
+| **FE-14** | "My Leads" page and claim/assign controls *(Implementation completed — PR #3 open)* | M | `src/pages/MyLeads/`, `src/pages/LeadPipeline/LeadTable.jsx`, `src/api/leads.js`, `src/api/users.js` | FE-09 |
 | **FE-15** | Loading, empty and error states | S | `src/components/feedback/` | FE-04 |
 | **FE-16** | Enrichment Queue page | L | `src/pages/EnrichmentQueue/` | FE-09 |
 | **FE-17** | Enrich confirm modal with estimated credit cost | S | `src/pages/EnrichmentQueue/EnrichConfirmModal.jsx` | FE-16 |

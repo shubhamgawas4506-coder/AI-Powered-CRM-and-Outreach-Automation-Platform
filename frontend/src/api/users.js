@@ -39,7 +39,13 @@ async function loadUsers() {
     try {
       const data = await apiClient('/users')
       const items = Array.isArray(data) ? data : Array.isArray(data?.items) ? data.items : []
-      return { items, usedMock: false }
+
+      const normalizedItems = items.map((user) => ({
+        ...user,
+        name: user.name || user.full_name || 'Unnamed user',
+      }))
+
+      return { items: normalizedItems, usedMock: false }
     } catch (err) {
       if (!isBackendUnavailable(err)) throw err
     }

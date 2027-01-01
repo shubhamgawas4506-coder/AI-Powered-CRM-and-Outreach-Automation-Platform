@@ -440,3 +440,12 @@ Colors, score bands, and radii are defined in `src/styles/tokens.css`:
 - **Scraper Army tab**: lists each source with status, concurrency and schedule, a pause/resume switch (`PATCH /admin/sources/{key}`) and a "Run test" button (`POST /admin/sources/{key}/test`) that shows the result.
 - With `VITE_USE_MOCKS=true`, or when the list endpoints are unavailable (network error, HTTP 404/501/502/503/504), sample data is shown with a banner and changes stay local. With a real backend every error (401/403/500) is shown.
 - BE-66 (`/admin/settings/keys`) is not built yet. The requested contract for the keys and sources endpoints is documented at the top of `src/api/adminSettings.js`.
+
+
+### FE-44: Scraper Live Execution Logs & History Drawer
+- **Files**: `src/pages/Admin/ScraperLogsDrawer.jsx`, `src/api/scraperLogs.js` (tests in `ScraperLogsDrawer.test.jsx`). A **View Logs** button was added to every row of the Scraper Army list in `src/pages/Admin/Sources.jsx`.
+- Clicking **View Logs** opens a slide-over for that source. The top shows the last run (status, duration, records ingested, start time) and a count of recent completed and failed runs. Below it is the run history: each run has a status badge, start time, duration and records ingested, and failed runs show an error snapshot (category, failed step and the redacted message).
+- **Refresh** reloads the history. **Auto-refresh** reloads it every 30 seconds while the drawer is open. There is no live streaming.
+- Escape, the close button and the backdrop close the drawer, and focus returns to the **View Logs** button. The drawer is a dialog with labelled sections and works on a phone-width screen.
+- Uses `GET /admin/sources/{key}/runs?limit=20`. With `VITE_USE_MOCKS=true`, or when the endpoint is unavailable (network error, HTTP 404, 501, 502, 503 or 504), sample runs are shown with a visible notice and without any console output. Other errors such as 401 or 403 are not hidden and show an error banner with a Retry button. Simultaneous identical loads share one request.
+- **Known gaps**: the runs endpoint is not in the backend or `contracts/openapi.yaml` yet, so the requested contract is documented at the top of `src/api/scraperLogs.js`. The database does not store records ingested per run, so the backend needs a place for it. The Source Health cards (FE-29) are not linked to the drawer: they use their own sample ids that differ from the Admin source keys.

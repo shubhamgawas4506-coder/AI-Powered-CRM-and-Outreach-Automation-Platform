@@ -18,7 +18,7 @@ router = APIRouter(prefix="/users", tags=["Users"])
 @router.get("")
 def search_team_members(
     search: Optional[str] = Query(default=None, min_length=1),
-    current_user: dict = Depends(require_roles(["admin"])),
+    current_user: dict = Depends(require_roles(["admin", "campaign_manager"])),
 ):
     """Return active team members, optionally filtered by name."""
 

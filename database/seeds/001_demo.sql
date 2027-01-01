@@ -42,6 +42,12 @@ INSERT INTO sources (id, name, base_url, is_enabled, permitted_use_note, status)
     ('startups', 'YCombinator Workatastartup', 'https://workatastartup.com', true, 'Early stage founder hiring', 'healthy'),
     ('mlh', 'Major League Hacking', 'https://www.mlh.com/seasons/2027/events', true, 'Public MLH hackathon event listings', 'healthy')
 ON CONFLICT (id) DO NOTHING;
+-- Correct legacy GitHub homepage configuration.
+-- Preserve custom repository URLs and enabled status.
+UPDATE sources
+SET base_url = 'https://github.com/SimplifyJobs/New-Grad-Positions'
+WHERE id = 'github_hiring'
+  AND base_url IN ('https://github.com', 'https://github.com/');
 
 -- 3. Insert Demo Organizations
 INSERT INTO organizations (id, name, normalized_name, type, domain, website) VALUES

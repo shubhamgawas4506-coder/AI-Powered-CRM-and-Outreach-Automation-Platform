@@ -181,3 +181,227 @@ The endpoint supports these optional query parameters:
 - User-provided filter values are passed through parameterized SQL queries.
 - Sort column names and directions are selected only from predefined allowlists.
 - Never interpolate raw user input into SQL statements.
+
+## WorkIndia Scraper (BE-64)
+
+`automation/scrapers/sources/workindia.py` reads schema.org `JobPosting` JSON-LD from the fresher listing page, checks `robots.txt` first, and stops on 403, 429 or CAPTCHA.
+
+## GitHub Hiring Scraper (BE-90)
+
+`automation/scrapers/sources/github_hiring.py` extracts job listings
+from public GitHub hiring repositories.
+
+### Repository Configuration
+
+The scraper is registered as `github_hiring` in the approved-source
+registry and is disabled by default in the database seed configuration.
+
+The default repository URL is:
+
+https://github.com/SimplifyJobs/New-Grad-Positions
+
+The repository URL is configured through the `base_url` field in
+the `sources` table.
+
+Only public HTTPS GitHub repository URLs in the following format
+are supported:
+
+https://github.com/owner/repository
+
+The scraper retrieves the raw README.md from the configured
+repository and extracts supported HTML job tables.
+
+The seed configuration corrects legacy GitHub homepage URLs
+while preserving custom repository URLs and existing enabled status.
+
+### Scraper Features
+
+- Extracts company name, job title, description, experience,
+  location, and application URL when available.
+- Handles repeated company names represented by arrow symbols.
+- Skips job listings marked as closed.
+- Rejects invalid GitHub repository URLs.
+- Handles rate limits, access-denied responses, network timeouts,
+  and unsupported HTML.
+- Supports experience formats such as `1+ years`,
+  `2 years of experience`, and `0-2 years`.
+- Returns unknown experience values for empty or unsupported formats.
+
+### Verification
+
+- GitHub hiring scraper: 42 tests passed.
+- Automation test suite: 204 passed, 44 skipped.
+- No test failures.
+- Initial live repository extraction: 632 job listings.
+- Latest live repository extraction: 628 job listings
+  (2027-01-01).
+- Invalid company symbols: 0 detected in the initial verification.
+- PostgreSQL integration tests remain unverified because the
+  local database environment is unavailable.
+- Four additional regression tests verify missing-field
+  preservation, prevention of fabricated experience values,
+  and absence of external HTTP requests during parsing.
+- Live extraction evidence is available in
+  [BE-90 Live Extraction Evidence](evidence/be90_live_extraction.json).
+
+### Source Data Limitations
+
+The configured SimplifyJobs README provides Company, Role,
+Location, Application, and Age columns. It does not provide
+dedicated job description or experience columns.
+
+When these fields are unavailable, the scraper preserves:
+
+- `description`: empty string (`""`).
+- `experience_min`: `None` (JSON `null`).
+- `experience_max`: `None` (JSON `null`).
+
+Missing experience values must not be interpreted as zero years.
+The scraper does not infer experience from job titles or invent
+job descriptions.
+
+### Linked Job Description Investigation
+
+A manual feasibility investigation was performed on the Achievers
+Junior Software Engineer listing hosted by Lever.
+
+Job details URL:
+
+https://jobs.lever.co/achievers/fce30ae7-2bfc-4853-862b-fe6ab337feed
+
+The investigation confirmed:
+
+- HTTP response status: 200.
+- One schema.org JobPosting JSON-LD block was available.
+- Extracted plain-text description length: 7,066 characters.
+- The qualifications section explicitly states 0-3 years of
+  professional software development experience.
+- The introductory section also mentions under 3 years of
+  experience, which demonstrates the need for careful interpretation.
+
+This confirms that enrichment is technically feasible for this
+specific listing. Reliable extraction across all external job
+providers has not been established.
+
+### External Source Compliance
+
+The project requires approved sources only and compliance with
+robots.txt and applicable terms of service.
+
+Lever robots.txt was inspected and allows general crawling with
+a crawl delay of one second, subject to its content-use signals.
+This alone does not establish permission to collect and store
+full job descriptions.
+
+Lever is not separately registered in the current approved-source
+registry or database seed configuration.
+
+Automatic external job-page enrichment is therefore not implemented
+as part of BE-90. It requires explicit source approval, verification
+of provider terms, and provider-specific extraction tests.
+
+Until approved enrichment is available, missing fields remain
+unchanged and are not populated with fabricated information.
+
+### Live Extraction Evidence
+
+Verification timestamp: 2027-01-01T10:20:56.405432+00:00
+
+Repository:
+
+https://github.com/SimplifyJobs/New-Grad-Positions
+
+| Metric | Result |
+| --- | ---: |
+| Original live extraction | 632 |
+| Subsequent live extraction | 627 |
+| Latest live extraction | 628 |
+| Missing descriptions | 628 |
+| Missing minimum experience | 628 |
+| Missing maximum experience | 628 |
+
+Listing counts are point-in-time observations because the
+repository is regularly updated.
+
+#### Sample Extracted Records
+
+| Company | Job title | Location | Description | Min experience | Max experience |
+| --- | --- | --- | --- | --- | --- |
+| Phenom People | Product Development Engineer 1 - AI-Native | Horsham, PA | Empty | null | null |
+| Achievers | Junior Software Engineer | Toronto, ON, Canada | Empty | null | null |
+| Loop | AI Software Engineer New Grad | SF | Empty | null | null |
+| Loop | AI Software Engineer New Grad | Chicago, IL | Empty | null | null |
+| Loop | AI Software Engineer New Grad | NYC | Empty | null | null |
+
+All five sample records contain application URLs and the source
+name `github_hiring`.
+
+The missing description and experience values reflect actual
+source limitations rather than fabricated or assumed data.
+
+### Future Enrichment
+
+Once external providers are explicitly approved, a separate
+enrichment component may retrieve job details using structured
+JobPosting JSON-LD where available.
+
+The enrichment component should respect provider permissions,
+rate limits, URL validation, and access restrictions. When
+reliable information cannot be obtained, existing missing
+values must be preserved.
+
+### Alternative GitHub Repository Investigation
+
+The public repository `ambicuity/New-Grad-Jobs` was investigated
+on 2027-01-01 as an alternative to SimplifyJobs.
+
+Repository:
+https://github.com/ambicuity/New-Grad-Jobs
+
+Findings:
+
+- The raw README returned HTTP status 200.
+- The README contained Markdown tables but no HTML tables.
+- The current GitHub hiring scraper could not extract supported
+  job tables from this repository.
+- The repository documents an external JSON dataset at
+  https://jobs.riteshrana.engineer/jobs.json.
+- The documented JSON schema includes a description field,
+  but descriptions are unavailable for some providers.
+- The documented schema does not include dedicated minimum
+  or maximum experience fields.
+- Compensation minimum and maximum fields represent salary,
+  not experience requirements.
+- The repository's MIT licence does not cover third-party
+  job postings or employer descriptions.
+
+The live JSON dataset's field coverage was not independently
+verified. No alternative source satisfying all BE-90 fields
+has been established through this investigation.
+
+### Recommended Source-Specific Optional Fields
+
+Retain SimplifyJobs as the configured GitHub hiring repository.
+Subject to reviewer approval, treat description, experience_min,
+and experience_max as optional for this source.
+
+When unavailable:
+
+- description remains an empty string.
+- experience_min remains None (JSON null).
+- experience_max remains None (JSON null).
+
+Downstream components must distinguish unknown experience
+from explicitly stated zero years of experience.
+Missing experience must not be converted to zero or used
+as evidence that a job accepts freshers.
+
+No job descriptions or experience requirements should be
+invented or inferred solely from job titles.
+
+Automatic enrichment or alternative source integration
+requires separate approval, permission verification,
+implementation, and testing.
+
+The final acceptance of these fields as optional remains
+subject to reviewer approval.

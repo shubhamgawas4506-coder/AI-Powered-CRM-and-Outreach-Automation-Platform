@@ -4,7 +4,11 @@ import { Badge } from '../../components/ui/Badge'
 import { Button } from '../../components/ui/Button'
 import { Input, Select } from '../../components/ui/Input'
 import { ScoreBadge } from '../../components/score/ScoreBadge'
-import { EmptyState, ErrorBanner, Spinner } from '../../components/feedback/Spinner'
+import {
+  EmptyState,
+  ErrorBanner,
+  Spinner,
+} from '../../components/feedback/Spinner'
 import { listLeads } from '../../api/leads'
 import { MOCK_LEADS } from '../../mocks/sampleLeads'
 import { can } from '../../utils/roles'
@@ -50,19 +54,17 @@ function formatDate(iso) {
   if (!iso) return '—'
   const date = new Date(iso)
   if (Number.isNaN(date.getTime())) return '—'
-  return date.toLocaleDateString('en-IN', { day: '2-digit', month: 'short', year: 'numeric' })
+  return date.toLocaleDateString('en-IN', {
+    day: '2-digit',
+    month: 'short',
+    year: 'numeric',
+  })
 }
 
-/**
- * My Leads Page (FE-14 + FE-40).
- *
- * Lists leads claimed by or assigned to the signed-in user via GET /leads?assigned_to=<id>
- * and embeds EnrichContactPanel inline so researchers/admins can find HR contacts and
- * view returned email, phone, and LinkedIn details without leaving My Leads.
- */
 export default function MyLeadsPage({ currentUser }) {
   const navigate = useNavigate()
   const me = currentUser || getStoredUser()
+
   const canEnrich = can(me?.role, 'enrich_contact')
 
   const [leads, setLeads] = useState([])
@@ -73,12 +75,20 @@ export default function MyLeadsPage({ currentUser }) {
   const [statusFilter, setStatusFilter] = useState('all')
 
   const loadAssignedLeads = useCallback(async () => {
+    if (!me?.id) {
+      setLeads([])
+      setError('Unable to identify the signed-in user. Please log in again.')
+      setLoading(false)
+      return
+    }
+
     setLoading(true)
     setError(null)
     setUsingOfflineSamples(false)
 
     try {
       const filters = me?.id ? { assigned_to: me.id } : {}
+
       const result = await listLeads({
         page: 1,
         pageSize: 100,
@@ -126,17 +136,21 @@ export default function MyLeadsPage({ currentUser }) {
     setLeads((prev) =>
       prev.map((lead) => {
         if (lead.id !== leadId) return lead
+
         const existing = Array.isArray(lead.contacts) ? lead.contacts : []
         const newContact = enrichmentResponse?.contact
+
         const updatedContacts = newContact
           ? [newContact, ...existing.filter((c) => c.id !== newContact.id)]
           : existing
+
         const hasDetails = Boolean(
           newContact?.email ||
-            newContact?.phone ||
-            newContact?.linkedin_url ||
-            (Array.isArray(newContact?.methods) && newContact.methods.length > 0)
+          newContact?.phone ||
+          newContact?.linkedin_url ||
+          (Array.isArray(newContact?.methods) && newContact.methods.length > 0)
         )
+
         return {
           ...lead,
           contacts: updatedContacts,
@@ -148,18 +162,34 @@ export default function MyLeadsPage({ currentUser }) {
 
   const filteredLeads = useMemo(() => {
     const query = search.trim().toLowerCase()
+
     return leads.filter((lead) => {
-      if (statusFilter !== 'all' && lead.status !== statusFilter) return false
+      if (statusFilter !== 'all' && lead.status !== statusFilter) {
+        return false
+      }
+
       if (query) {
-        const haystack = `${lead.organization_name || ''} ${lead.title || ''} ${lead.location || ''}`.toLowerCase()
+        const haystack =
+          `${lead.organization_name || ''} ${lead.title || ''} ${lead.location || ''}`.toLowerCase()
+
         if (!haystack.includes(query)) return false
       }
+
       return true
     })
   }, [leads, search, statusFilter])
 
   return (
-    <div style={{ padding: '24px', maxWidth: '1200px', margin: '0 auto', display: 'flex', flexDirection: 'column', gap: '20px' }}>
+    <div
+      style={{
+        padding: '24px',
+        maxWidth: '1200px',
+        margin: '0 auto',
+        display: 'flex',
+        flexDirection: 'column',
+        gap: '20px',
+      }}
+    >
       <div
         style={{
           display: 'flex',
@@ -172,19 +202,41 @@ export default function MyLeadsPage({ currentUser }) {
         }}
       >
         <div>
-          <h1 style={{ margin: 0, fontSize: '22px', fontWeight: 700, color: 'var(--color-text-main)' }}>
+          <h1
+            style={{
+              margin: 0,
+              fontSize: '22px',
+              fontWeight: 700,
+              color: 'var(--color-text-main)',
+            }}
+          >
             My Assigned Leads
           </h1>
-          <p style={{ margin: '4px 0 0 0', fontSize: '13px', color: 'var(--color-text-muted)' }}>
-            Review leads claimed by you and run inline HR contact enrichment via ContactOut or Snov.io.
+
+          <p
+            style={{
+              margin: '4px 0 0 0',
+              fontSize: '13px',
+              color: 'var(--color-text-muted)',
+            }}
+          >
+            Review leads claimed by you and run inline HR contact enrichment via
+            ContactOut or Snov.io.
           </p>
         </div>
 
         <div style={{ display: 'flex', gap: '8px', alignItems: 'center' }}>
-          <Button variant="secondary" onClick={loadAssignedLeads} disabled={loading}>
+          <Button
+            variant="secondary"
+            onClick={loadAssignedLeads}
+            disabled={loading}
+          >
             Refresh
           </Button>
-          <Button onClick={() => navigate('/pipeline')}>Browse Lead Pipeline</Button>
+
+          <Button onClick={() => navigate('/pipeline')}>
+            Browse Lead Pipeline
+          </Button>
         </div>
       </div>
 
@@ -199,7 +251,8 @@ export default function MyLeadsPage({ currentUser }) {
             fontSize: '13px',
           }}
         >
-          Showing offline sample assigned leads for preview. Connect the backend to view live claimed leads.
+          Showing offline sample assigned leads for preview. Connect the backend
+          to view live claimed leads.
         </div>
       )}
 
@@ -225,6 +278,7 @@ export default function MyLeadsPage({ currentUser }) {
             onChange={(e) => setSearch(e.target.value)}
           />
         </div>
+
         <div style={{ width: '200px' }}>
           <Select
             label="Status"
@@ -236,7 +290,13 @@ export default function MyLeadsPage({ currentUser }) {
       </div>
 
       {loading ? (
-        <div style={{ display: 'flex', justifyContent: 'center', padding: '48px' }}>
+        <div
+          style={{
+            display: 'flex',
+            justifyContent: 'center',
+            padding: '48px',
+          }}
+        >
           <Spinner />
         </div>
       ) : filteredLeads.length === 0 ? (
@@ -248,8 +308,18 @@ export default function MyLeadsPage({ currentUser }) {
               : 'No assigned leads match your current search or status filter.'
           }
           action={
-            <div style={{ display: 'flex', gap: '10px', flexWrap: 'wrap', justifyContent: 'center' }}>
-              <Button onClick={() => navigate('/pipeline')}>Go to Lead Pipeline</Button>
+            <div
+              style={{
+                display: 'flex',
+                gap: '10px',
+                flexWrap: 'wrap',
+                justifyContent: 'center',
+              }}
+            >
+              <Button onClick={() => navigate('/pipeline')}>
+                Go to Lead Pipeline
+              </Button>
+
               {leads.length === 0 && (
                 <Button variant="secondary" onClick={handleLoadOfflineSamples}>
                   Load Sample Assigned Leads
@@ -287,14 +357,41 @@ export default function MyLeadsPage({ currentUser }) {
                   }}
                 >
                   <div>
-                    <div style={{ display: 'flex', alignItems: 'center', gap: '8px', flexWrap: 'wrap' }}>
-                      <h2 style={{ margin: 0, fontSize: '16px', fontWeight: 600, color: 'var(--color-text-main)' }}>
+                    <div
+                      style={{
+                        display: 'flex',
+                        alignItems: 'center',
+                        gap: '8px',
+                        flexWrap: 'wrap',
+                      }}
+                    >
+                      <h2
+                        style={{
+                          margin: 0,
+                          fontSize: '16px',
+                          fontWeight: 600,
+                          color: 'var(--color-text-main)',
+                        }}
+                      >
                         {lead.organization_name || 'Unknown Organization'}
                       </h2>
-                      <Badge variant={statusInfo.variant}>{statusInfo.label}</Badge>
-                      {lead.source_name && <Badge variant="neutral">{lead.source_name}</Badge>}
+
+                      <Badge variant={statusInfo.variant}>
+                        {statusInfo.label}
+                      </Badge>
+
+                      {lead.source_name && (
+                        <Badge variant="neutral">{lead.source_name}</Badge>
+                      )}
                     </div>
-                    <p style={{ margin: '4px 0 0 0', fontSize: '14px', color: 'var(--color-text-muted)' }}>
+
+                    <p
+                      style={{
+                        margin: '4px 0 0 0',
+                        fontSize: '14px',
+                        color: 'var(--color-text-muted)',
+                      }}
+                    >
                       {lead.title || 'Untitled Role'}
                     </p>
                   </div>
@@ -317,15 +414,22 @@ export default function MyLeadsPage({ currentUser }) {
                   }}
                 >
                   <span>Location: {lead.location || '—'}</span>
-                  <span>Experience: {formatExperience(lead.experience_min, lead.experience_max)}</span>
+                  <span>
+                    Experience:{' '}
+                    {formatExperience(lead.experience_min, lead.experience_max)}
+                  </span>
                   <span>Compensation: {lead.salary_text || '—'}</span>
                   <span>Discovered: {formatDate(lead.discovered_at)}</span>
+
                   {lead.source_url && (
                     <a
                       href={lead.source_url}
                       target="_blank"
                       rel="noreferrer"
-                      style={{ color: 'var(--color-primary)', fontWeight: 500 }}
+                      style={{
+                        color: 'var(--color-primary)',
+                        fontWeight: 500,
+                      }}
                     >
                       View Listing
                     </a>

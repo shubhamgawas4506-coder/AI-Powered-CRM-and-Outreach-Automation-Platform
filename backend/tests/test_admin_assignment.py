@@ -63,6 +63,29 @@ def test_non_admin_cannot_search_team_members(client, authenticated_user):
 
     assert response.status_code == 403
 
+def test_campaign_manager_can_search_team_members(client, authenticated_user):
+    authenticated_user({
+        "id": USER_ID,
+        "email": "campaign@example.com",
+        "full_name": "Campaign Manager",
+        "role": "campaign_manager",
+    })
+
+    mock_conn = MagicMock()
+    mock_conn.execute.return_value.fetchall.return_value = [
+        (USER_ID, "Test Member", "member@example.com", "researcher")
+    ]
+
+    @contextmanager
+    def fake_get_conn():
+        yield mock_conn
+
+    with patch("backend.app.api.v1.users.get_conn", fake_get_conn):
+        response = client.get("/api/v1/users?search=Test")
+
+    assert response.status_code == 200
+    assert response.json()[0]["full_name"] == "Test Member"
+
 
 def test_admin_can_assign_lead(client, authenticated_user):
     authenticated_user({

@@ -1,12 +1,8 @@
-
 import React, { useState, useMemo } from 'react'
 import { LeadTable } from './LeadTable'
 import { LeadKanban } from './LeadKanban'
 import { LeadFilters } from './LeadFilters'
-import {
-  createDefaultFilters,
-  readFiltersFromUrl,
-} from '../../store/filters'
+import { createDefaultFilters, readFiltersFromUrl } from '../../store/filters'
 import { Button } from '../../components/ui/Button'
 import LeadDetailDrawer from './LeadDetailDrawer'
 import { MOCK_LEADS } from '../../mocks/sampleLeads'
@@ -21,17 +17,18 @@ export default function LeadPipelinePage({ currentUser }) {
     return {
       ...filters,
 
-      
       search: filters.search || '',
       score_band: filters.scoreBand === 'all' ? '' : filters.scoreBand,
       status: filters.status === 'all' ? '' : filters.status,
       assigned_to: filters.assignedTo === 'all' ? '' : filters.assignedTo,
-      source: filters.sources?.length === 1
-        ? filters.sources[0]
-        : (filters.sources?.length > 1 ? filters.sources.join(',') : ''),
+      source:
+        filters.sources?.length === 1
+          ? filters.sources[0]
+          : filters.sources?.length > 1
+            ? filters.sources.join(',')
+            : '',
       experience_min: filters.experienceMin,
       experience_max: filters.experienceMax,
-      
     }
   }, [filters])
 
@@ -64,7 +61,8 @@ export default function LeadPipelinePage({ currentUser }) {
             Lead Pipeline & Discovery
           </h1>
           <p style={{ fontSize: '13px', color: 'var(--color-text-muted)' }}>
-            Daily scraped 0-2 yr fresher opportunities across verified platforms.
+            Daily scraped 0-2 yr fresher opportunities across verified
+            platforms.
           </p>
         </div>
 
@@ -90,9 +88,8 @@ export default function LeadPipelinePage({ currentUser }) {
                 borderRadius: 'var(--radius-sm)',
                 cursor: 'pointer',
                 fontWeight: 600,
-                background: view === 'table'
-                  ? 'var(--color-primary)'
-                  : 'transparent',
+                background:
+                  view === 'table' ? 'var(--color-primary)' : 'transparent',
                 color: view === 'table' ? '#fff' : 'var(--color-text-main)',
               }}
             >
@@ -109,9 +106,8 @@ export default function LeadPipelinePage({ currentUser }) {
                 borderRadius: 'var(--radius-sm)',
                 cursor: 'pointer',
                 fontWeight: 600,
-                background: view === 'kanban'
-                  ? 'var(--color-primary)'
-                  : 'transparent',
+                background:
+                  view === 'kanban' ? 'var(--color-primary)' : 'transparent',
                 color: view === 'kanban' ? '#fff' : 'var(--color-text-main)',
               }}
             >
@@ -119,7 +115,10 @@ export default function LeadPipelinePage({ currentUser }) {
             </button>
           </div>
 
-          <Button variant="secondary" onClick={() => setRefreshKey((k) => k + 1)}>
+          <Button
+            variant="secondary"
+            onClick={() => setRefreshKey((k) => k + 1)}
+          >
             Refresh
           </Button>
         </div>
@@ -138,14 +137,19 @@ export default function LeadPipelinePage({ currentUser }) {
         <LeadTable
           filters={tableFilters}
           currentUserId={currentUser?.id}
-          selectedId={typeof selectedLead === 'object' ? selectedLead?.id : selectedLead}
+          currentUserRole={currentUser?.role}
+          selectedId={
+            typeof selectedLead === 'object' ? selectedLead?.id : selectedLead
+          }
           refreshKey={refreshKey}
           onSelect={handleLeadSelect}
         />
       ) : (
         <LeadKanban
           filters={tableFilters}
-          selectedId={typeof selectedLead === 'object' ? selectedLead?.id : selectedLead}
+          selectedId={
+            typeof selectedLead === 'object' ? selectedLead?.id : selectedLead
+          }
           refreshKey={refreshKey}
           onSelect={handleLeadSelect}
         />

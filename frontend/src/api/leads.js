@@ -213,15 +213,19 @@ export async function getLeadById(id) {
   }
 }
 
-export async function claimLead(id) {
+export async function claimLead(id, userId = null) {
+  const body = userId ? { user_id: userId } : {}
+
   if (USE_MOCKS) {
     return {
       success: true,
       lead_id: id,
+      assigned_to: userId,
     }
   }
 
   return apiClient(`/leads/${id}/claim`, {
     method: 'POST',
+    body: JSON.stringify(body),
   })
 }

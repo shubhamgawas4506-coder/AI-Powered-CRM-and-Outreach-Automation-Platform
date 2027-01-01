@@ -3,6 +3,7 @@ import { Button } from '../../components/ui/Button'
 import { Badge, Table } from '../../components/ui/Badge'
 import { Spinner, ErrorBanner, EmptyState } from '../../components/feedback/Spinner'
 import { listSources, setSourceStatus, runSourceTest } from '../../api/adminSettings'
+import ScraperLogsDrawer from './ScraperLogsDrawer'
 
 /**
  * Scraper Army panel (FE-41), shown as a tab inside Admin Settings.
@@ -55,6 +56,8 @@ export default function Sources() {
   const [testingKey, setTestingKey] = useState(null)
   const [testResults, setTestResults] = useState({})
   const [notice, setNotice] = useState(null)
+  const [logsSource, setLogsSource] = useState(null)
+  const closeLogs = useCallback(() => setLogsSource(null), [])
 
   const load = useCallback(async () => {
     setLoading(true)
@@ -157,7 +160,7 @@ export default function Sources() {
         (sources.length === 0 ? (
           <EmptyState title="No scraper sources" message="No sources are registered yet." />
         ) : (
-          <Table headers={['Source', 'Status', 'Concurrency', 'Schedule', 'Active', 'Test run']}>
+          <Table headers={['Source', 'Status', 'Concurrency', 'Schedule', 'Active', 'Test run', 'Logs']}>
             {sources.map((source) => {
               const active = source.status === 'active'
               const result = testResults[source.key]
@@ -199,12 +202,22 @@ export default function Sources() {
                       )}
                     </div>
                   </td>
+                  <td style={{ padding: '12px 16px' }}>
+                    <Button
+                      variant="secondary"
+                      onClick={() => setLogsSource({ key: source.key, name: source.name })}
+                      aria-label={`View Logs for ${source.name}`}
+                    >
+                      View Logs
+                    </Button>
+                  </td>
                 </tr>
               )
             })}
           </Table>
         ))
       )}
+      <ScraperLogsDrawer source={logsSource} onClose={closeLogs} />
     </div>
   )
 }

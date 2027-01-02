@@ -1,174 +1,155 @@
-# End-to-End Testing Report — Errors & Proof (All 4 Panels)
+# End-to-End Testing Report (Sarthak Mandhare)
 
-**Project:** AI-Powered Lead Intelligence, CRM & Outreach Automation Platform  
-**Date:** 2 January 2027  
-**Tester:** Sarthak Mandhare  
-**Environment:** Google Chrome | Frontend `http://localhost:5173` | Backend `http://127.0.0.1:8000`  
-**Panels Tested:** Researcher, Campaign Manager, Developer, Admin  
-**Note:** No application source code was modified. This report is split into **Part 1 (UI Error Screenshots)** and **Part 2 (PowerShell / Terminal & Network Log Proof)**.
+I ran end-to-end testing on the app locally using Google Chrome with the frontend on `http://localhost:5173` and the backend on `http://127.0.0.1:8000`. I checked all four role panels (Researcher, Campaign Manager, Developer, and Admin) without changing any source code.
+
+Below are the errors I found, grouped into UI errors (with screenshots) and terminal/network errors.
 
 ---
 
-# Part 1: UI Errors (With Screenshot Proof)
+## UI Errors (With Screenshots)
 
-| ID | Panel (Role) | Page / Route | Visible Error | Screenshot |
+| # | Panel | Page | What went wrong | Screenshot |
 | :--- | :--- | :--- | :--- | :--- |
-| **UI-01** | Researcher, Admin | My Leads (`/my-leads`) | `Request validation failed. Please check the supplied data.` (`POST /leads/lead-001/enrich` -> `422`) | `02-researcher-my-leads-422.png` |
-| **UI-02** | Researcher, Admin | Enrichment Queue (`/enrichment`) | `1 not completed. 0 credits used.` + `Request validation failed. Please check the supplied data.` (`POST /leads/lead-003/enrich` -> `422`) | `03-researcher-enrichment-422.png` |
-| **UI-03** | All 4 Panels | HR Contacts (`/hr-contacts`) | `The request could not be completed.` (`GET /contacts` -> `500`) | `04-researcher-hr-contacts-500.png` |
-| **UI-04** | All 4 Panels | HR Contacts (`/hr-contacts`) | `Request validation failed. Please check the supplied data.` (`GET /contacts?...&verification_status=valid` -> `422`) | `05-researcher-hr-contacts-422.png` |
-| **UI-05** | All 4 Panels | Sign Out (`/campaigns/outcomes`, `/nonexistent`) | Header shows `Not Signed In` without redirecting to `/login`, leaving full Admin sidebar exposed | `11-signout-auth-leak.png` |
-| **UI-06** | Campaign Manager, Admin | Campaign Manager (`/campaigns`) | `Draft context is missing. Open this screen with draftId, or provide campaignId, opportunityId and recipientContactMethodId from the campaign workflow.` | `12-campmgr-campaigns-missing-context.png` |
-| **UI-07** | Developer, Admin | Error Center (`/error-center`) | `The server could not save this change (PATCH /error_center/{id} may not be available yet). Your changes were not saved.` (`PATCH /error_center/err_001` -> `404`) | `17-dev-error-center-patch-404.png` |
+| 1 | Researcher, Admin | My Leads (`/my-leads`) | Enriching a sample lead fails with 422 (`Request validation failed. Please check the supplied data.`) | `02-researcher-my-leads-422.png` |
+| 2 | Researcher, Admin | Enrichment Queue (`/enrichment`) | Enriching `lead-003` fails with 422 (`1 not completed. 0 credits used.`) | `03-researcher-enrichment-422.png` |
+| 3 | All 4 Panels | HR Contacts (`/hr-contacts`) | Page fails to load with 500 (`The request could not be completed.`) | `04-researcher-hr-contacts-500.png` |
+| 4 | All 4 Panels | HR Contacts (`/hr-contacts`) | Selecting `Valid` under Verification status fails with 422 | `05-researcher-hr-contacts-422.png` |
+| 5 | All 4 Panels | Sign Out (`/campaigns/outcomes`, `/nonexistent`) | Clicking Sign Out shows `Not Signed In` without redirecting to `/login`, leaving the sidebar visible | `11-signout-auth-leak.png` |
+| 6 | Campaign Manager, Admin | Campaign Manager (`/campaigns`) | Opens directly on the Draft Editor showing `Draft context is missing...` | `12-campmgr-campaigns-missing-context.png` |
+| 7 | Developer, Admin | Error Center (`/error-center`) | `Save note` and `Mark resolved` fail with 404 (`PATCH /error_center/{id}` missing) | `17-dev-error-center-patch-404.png` |
 
 ---
 
-### UI-01: My Leads Inline Enrichment Fails With HTTP 422 (`/my-leads`)
-- **Panel:** Researcher (also reproduces on Admin)
-- **Page:** My Assigned Leads (`/my-leads`)
-- **Steps to Reproduce:**
-  1. Open `/my-leads` and click **Load Sample Assigned Leads**. *(Note: if clicked while initial `/leads` call is still in-flight, the delayed failure resets the list back to `"No assigned leads found"`.)*
-  2. Click **Find HR Contact** -> select **Snov.io** -> **Enrich Contact** -> **Confirm & Deduct Credits**.
-- **Error:** `POST http://localhost:8000/api/v1/leads/lead-001/enrich` returns `422 (Unprocessable Content)`.
-- **Screenshot:**  
-  ![My Leads HTTP 422 error](Screenshots/e2e-sarthak/02-researcher-my-leads-422.png)
+### 1. My Leads enrichment returns 422 (`/my-leads`)
+**Tested on:** Researcher, Admin
+
+When I opened `/my-leads`, clicked **Load Sample Assigned Leads**, and then tried to enrich a lead (**Find HR Contact** -> **Snov.io** -> **Enrich Contact** -> **Confirm & Deduct Credits**), the call to `POST http://localhost:8000/api/v1/leads/lead-001/enrich` returned `422 (Unprocessable Content)`.
+
+Also, if you click **Load Sample Assigned Leads** while the initial `/leads` request is still pending, the delayed failure wipes out the loaded sample cards and resets the page back to `"No assigned leads found"`.
+
+![My Leads HTTP 422 error](Screenshots/e2e-sarthak/02-researcher-my-leads-422.png)
 
 ---
 
-### UI-02: Enrichment Queue Fails With HTTP 422 (`/enrichment`)
-- **Panel:** Researcher (also reproduces on Admin)
-- **Page:** Contact Enrichment Queue (`/enrichment`)
-- **Steps to Reproduce:**
-  1. Open `/enrichment`, select `Bharat Fintech Solutions` (`lead-003`), pick **Snov.io**.
-  2. Click **Enrich Contact (1)** -> **Confirm & Deduct Credits**.
-- **Error:** `POST http://localhost:8000/api/v1/leads/lead-003/enrich` returns `422 (Unprocessable Content)`.
-- **Screenshot:**  
-  ![Enrichment Queue HTTP 422 error](Screenshots/e2e-sarthak/03-researcher-enrichment-422.png)
+### 2. Enrichment Queue returns 422 (`/enrichment`)
+**Tested on:** Researcher, Admin
+
+On `/enrichment`, selecting `Bharat Fintech Solutions` (`lead-003`), picking **Snov.io**, and clicking **Enrich Contact (1)** -> **Confirm & Deduct Credits** hits `POST http://localhost:8000/api/v1/leads/lead-003/enrich`, which fails with `422 (Unprocessable Content)` and shows `"1 not completed. 0 credits used."` along with `"Request validation failed. Please check the supplied data."`.
+
+![Enrichment Queue HTTP 422 error](Screenshots/e2e-sarthak/03-researcher-enrichment-422.png)
 
 ---
 
-### UI-03: HR Contacts Returns HTTP 500 on Load (`/hr-contacts`)
-- **Panel:** All 4 Panels (Researcher, Campaign Manager, Developer, Admin)
-- **Page:** HR Contacts Directory (`/hr-contacts`)
-- **Steps to Reproduce:** Open `/hr-contacts`.
-- **Error:** `GET http://localhost:8000/api/v1/contacts?page=1&page_size=10` returns `500 (Internal Server Error)` with no offline fallback.
-- **Screenshot:**  
-  ![HR Contacts HTTP 500 error](Screenshots/e2e-sarthak/04-researcher-hr-contacts-500.png)
+### 3. HR Contacts fails with 500 on load (`/hr-contacts`)
+**Tested on:** Researcher, Campaign Manager, Developer, Admin
+
+Opening `/hr-contacts` triggers `GET http://localhost:8000/api/v1/contacts?page=1&page_size=10`, which returns `500 (Internal Server Error)` and displays `"The request could not be completed."` with no offline fallback.
+
+![HR Contacts HTTP 500 error](Screenshots/e2e-sarthak/04-researcher-hr-contacts-500.png)
 
 ---
 
-### UI-04: HR Contacts `Valid` Filter Returns HTTP 422 (`/hr-contacts`)
-- **Panel:** All 4 Panels (Researcher, Campaign Manager, Developer, Admin)
-- **Page:** HR Contacts Directory (`/hr-contacts`)
-- **Steps to Reproduce:** Open `/hr-contacts` and change **Verification status** to **Valid**.
-- **Error:** `GET http://localhost:8000/api/v1/contacts?page=1&page_size=10&verification_status=valid` returns `422 (Unprocessable Content)`.
-- **Screenshot:**  
-  ![HR Contacts HTTP 422 error](Screenshots/e2e-sarthak/05-researcher-hr-contacts-422.png)
+### 4. HR Contacts `Valid` filter returns 422 (`/hr-contacts`)
+**Tested on:** Researcher, Campaign Manager, Developer, Admin
+
+Changing the **Verification status** dropdown to **Valid** sends `GET http://localhost:8000/api/v1/contacts?page=1&page_size=10&verification_status=valid`, which returns `422 (Unprocessable Content)` and shows `"Request validation failed. Please check the supplied data."`.
+
+![HR Contacts HTTP 422 error](Screenshots/e2e-sarthak/05-researcher-hr-contacts-422.png)
 
 ---
 
-### UI-05: Sign Out Fails to Redirect & Exposes Full Sidebar While Unauthenticated
-- **Panel:** All 4 Panels
-- **Page:** Campaign Outcomes (`/campaigns/outcomes`) / 404 (`/nonexistent`)
-- **Steps to Reproduce:** Open `/campaigns/outcomes` (or `/nonexistent`) and click **Sign Out** in the top-right header.
-- **Error:** Header switches to `Not Signed In`, but user stays on the page with all restricted sidebar links (`Campaign Manager`, `Suppression List`, `System Health`, `Error Center`, `Admin Settings`) visible.
-- **Screenshot:**  
-  ![Sign Out auth leak](Screenshots/e2e-sarthak/11-signout-auth-leak.png)
+### 5. Sign Out does not redirect to `/login` (`/campaigns/outcomes`, `/nonexistent`)
+**Tested on:** All 4 Panels
+
+When I clicked **Sign Out** in the top-right header from `/campaigns/outcomes` (or `/nonexistent`), the header changed to `Not Signed In`, but the app stayed on the same page and kept all sidebar navigation links (`Campaign Manager`, `Suppression List`, `System Health`, `Error Center`, `Admin Settings`) visible.
+
+![Sign Out auth leak](Screenshots/e2e-sarthak/11-signout-auth-leak.png)
 
 ---
 
-### UI-06: Campaign Manager Opens With `"Draft context is missing."` (`/campaigns`)
-- **Panel:** Campaign Manager (also reproduces on Admin)
-- **Page:** Campaign Manager / AI Draft Review & Editor (`/campaigns`)
-- **Steps to Reproduce:** Click **Campaign Manager** in the sidebar.
-- **Error:** Opens `DraftEditorPage` showing `"Draft context is missing..."` with a circular `← Campaign Manager` link back to `/campaigns`.
-- **Screenshot:**  
-  ![Campaign Manager missing context error](Screenshots/e2e-sarthak/12-campmgr-campaigns-missing-context.png)
+### 6. Campaign Manager opens with missing draft context (`/campaigns`)
+**Tested on:** Campaign Manager, Admin
+
+Clicking **Campaign Manager** in the sidebar opens `DraftEditorPage` directly instead of a campaign list, so it immediately shows `"Draft context is missing. Open this screen with draftId, or provide campaignId, opportunityId and recipientContactMethodId from the campaign workflow."`. The `← Campaign Manager` link also points back to `/campaigns` itself.
+
+![Campaign Manager missing context error](Screenshots/e2e-sarthak/12-campmgr-campaigns-missing-context.png)
 
 ---
 
-### UI-07: Error Center `"Save note"` & `"Mark resolved"` Return HTTP 404 (`/error-center`)
-- **Panel:** Developer (also reproduces on Admin)
-- **Page:** Automation Error Center (`/error-center`)
-- **Steps to Reproduce:** Open `/error-center`, click **View details** on `job_sample_01`, type a note in **Resolution notes**, and click **Save note** (or **Mark resolved**).
-- **Error:** `PATCH http://localhost:8000/api/v1/error_center/err_001` returns `404 (Not Found)`.
-- **Screenshot:**  
-  ![Error Center PATCH 404 error](Screenshots/e2e-sarthak/17-dev-error-center-patch-404.png)
+### 7. Error Center `Save note` and `Mark resolved` return 404 (`/error-center`)
+**Tested on:** Developer, Admin
+
+On `/error-center`, opening `job_sample_01`, typing a resolution note, and clicking **Save note** (or **Mark resolved**) sends `PATCH http://localhost:8000/api/v1/error_center/err_001`, which returns `404 (Not Found)` with `"The server could not save this change (PATCH /error_center/{id} may not be available yet). Your changes were not saved."`.
+
+![Error Center PATCH 404 error](Screenshots/e2e-sarthak/17-dev-error-center-patch-404.png)
 
 ---
 
-<div style="page-break-after: always;"></div>
+## Terminal & Network Log Errors
 
-# Part 2: PowerShell / Terminal & Network Log Proof
+### 1. Backend startup crash (`ModuleNotFoundError: No module named 'bs4'`)
+Following `README.md` (`pip install -r backend/requirements.txt`) and running `uvicorn backend.app.main:app --reload --port 8000` crashes on startup because `automation/scrapers/sources/mlh.py` imports `bs4`, which is missing from `backend/requirements.txt`.
 
-### PS-01: Backend Startup Crash (`ModuleNotFoundError: No module named 'bs4'`)
-- **Where:** PowerShell (`uvicorn backend.app.main:app --reload --port 8000`)
-- **Steps to Reproduce:** Follow `README.md` (`pip install -r backend/requirements.txt`) and run `uvicorn backend.app.main:app --reload --port 8000`.
-- **PowerShell Error Output:**
-  ```text
-  INFO:     Waiting for application startup.
-  ERROR:    Traceback (most recent call last):
-    File "C:\Project FP\AI-Powered-CRM-and-Outreach-Automation-Platform\backend\app\main.py", line 70, in lifespan
-      register_builtin_scrapers()
-    File "C:\Project FP\AI-Powered-CRM-and-Outreach-Automation-Platform\automation\scrapers\registry.py", line 346, in register_builtin_scrapers
-      from automation.scrapers.sources.mlh import MLHScraper
-    File "C:\Project FP\AI-Powered-CRM-and-Outreach-Automation-Platform\automation\scrapers\sources\mlh.py", line 12, in <module>
-      from bs4 import BeautifulSoup, Tag
-  ModuleNotFoundError: No module named 'bs4'
+```text
+INFO:     Waiting for application startup.
+ERROR:    Traceback (most recent call last):
+  File "C:\Project FP\AI-Powered-CRM-and-Outreach-Automation-Platform\backend\app\main.py", line 70, in lifespan
+    register_builtin_scrapers()
+  File "C:\Project FP\AI-Powered-CRM-and-Outreach-Automation-Platform\automation\scrapers\registry.py", line 346, in register_builtin_scrapers
+    from automation.scrapers.sources.mlh import MLHScraper
+  File "C:\Project FP\AI-Powered-CRM-and-Outreach-Automation-Platform\automation\scrapers\sources\mlh.py", line 12, in <module>
+    from bs4 import BeautifulSoup, Tag
+ModuleNotFoundError: No module named 'bs4'
 
-  ERROR:    Application startup failed. Exiting.
-  ```
+ERROR:    Application startup failed. Exiting.
+```
 
 ---
 
-### PS-02: DB-Backed Endpoints Hang & Fail With `PoolTimeout` (HTTP 500) + CORS Error
-- **Panels & Pages Affected:** All 4 Panels — `/pipeline`, `/hackathons`, `/system-health` (`Scraper Queue`), `/admin`, `/campaigns/approval`
-- **PowerShell / Live API Probe Output:**
-  ```text
-  /health -> 200
-  /system/health -> 200
-  /leads -> ERROR 500 The remote server returned an error: (500) Internal Server Error.
-  /users -> ERROR 500 The remote server returned an error: (500) Internal Server Error.
-  /contacts -> ERROR 500 The remote server returned an error: (500) Internal Server Error.
-  /campaigns -> ERROR 500 The remote server returned an error: (500) Internal Server Error.
-  /suppression -> ERROR 500 The remote server returned an error: (500) Internal Server Error.
-  ```
-- **Uvicorn PowerShell Backend Traceback:**
-  ```text
-  {"timestamp": "...", "level": "WARNING", "logger": "backend.app.core.db", "message": "Neon wake-up delay on first connection attempt (couldn't get a connection after 10.00 sec). Retrying in 2s..."}
-  {"timestamp": "...", "level": "ERROR", "logger": "backend.app.core.db", "message": "Failed to initialize database connection pool: couldn't get a connection after 10.00 sec"}
-  psycopg_pool.PoolTimeout: couldn't get a connection after 10.00 sec
-  INFO: 127.0.0.1:54784 - "GET /api/v1/leads HTTP/1.1" 500 Internal Server Error
-  ```
-- **Browser Console / Network Log:**
-  ```text
-  Access to fetch at 'http://localhost:8000/api/v1/leads?...' has been blocked by CORS policy: No 'Access-Control-Allow-Origin' header is present on the requested resource.
-  GET http://localhost:8000/api/v1/leads?... net::ERR_FAILED
-  ```
-  *(In Researcher `/pipeline`, clicking the **Kanban** toggle also stayed stuck on `"Loading Kanban board..."` while `/leads` hung.)*
+### 2. Database timeouts cause 500s and CORS failures on `/leads`, `/users`, `/campaigns`, `/suppression`
+When PostgreSQL isn't reachable (no `.env` configured locally), DB-backed endpoints hang for ~12–20 seconds before timing out on the backend and failing with CORS errors in Chrome. In the Researcher `/pipeline` panel, switching to **Kanban** also stays stuck on `"Loading Kanban board..."` while `/leads` hangs.
+
+PowerShell API check output:
+```text
+/health -> 200
+/system/health -> 200
+/leads -> ERROR 500 The remote server returned an error: (500) Internal Server Error.
+/users -> ERROR 500 The remote server returned an error: (500) Internal Server Error.
+/contacts -> ERROR 500 The remote server returned an error: (500) Internal Server Error.
+/campaigns -> ERROR 500 The remote server returned an error: (500) Internal Server Error.
+/suppression -> ERROR 500 The remote server returned an error: (500) Internal Server Error.
+```
+
+Uvicorn terminal log:
+```text
+WARNING: Neon wake-up delay on first connection attempt (couldn't get a connection after 10.00 sec). Retrying in 2s...
+ERROR: Failed to initialize database connection pool: couldn't get a connection after 10.00 sec
+psycopg_pool.PoolTimeout: couldn't get a connection after 10.00 sec
+INFO: 127.0.0.1:54784 - "GET /api/v1/leads HTTP/1.1" 500 Internal Server Error
+```
+
+Chrome DevTools console:
+```text
+Access to fetch at 'http://localhost:8000/api/v1/leads?...' has been blocked by CORS policy: No 'Access-Control-Allow-Origin' header is present on the requested resource.
+GET http://localhost:8000/api/v1/leads?... net::ERR_FAILED
+```
 
 ---
 
-### PS-03: Admin Settings Missing Endpoints Return HTTP 404 (`/admin/settings`)
-- **Panel:** Admin
-- **Page:** Admin Settings (`/admin/settings`)
-- **Network / Server Log:**
-  ```text
-  GET http://localhost:8000/api/v1/admin/settings/keys -> 404 (Not Found)
-  GET http://localhost:8000/api/v1/admin/sources -> 404 (Not Found)
-  GET http://localhost:8000/api/v1/admin/sources/company-careers/runs?limit=20 -> 404 (Not Found)
-  ```
-- **Additional Issue:** `/admin` (`Users & Roles`) has no sidebar link or tab to navigate to `/admin/settings` except direct URL access.
+### 3. Admin Settings endpoints return 404 & no sidebar link (`/admin/settings`)
+There is no link or tab on `/admin` (`Users & Roles`) or in the sidebar to open `/admin/settings`. When opened directly, these requests all fail with 404:
+
+```text
+GET http://localhost:8000/api/v1/admin/settings/keys -> 404 (Not Found)
+GET http://localhost:8000/api/v1/admin/sources -> 404 (Not Found)
+GET http://localhost:8000/api/v1/admin/sources/company-careers/runs?limit=20 -> 404 (Not Found)
+```
 
 ---
 
-### PS-04: Campaign Approval Revoke Blocker & Role-Based Access (RBAC) Route Leaks
-- **Campaign Approval (`Campaign Manager`, `Admin` — `/campaigns/approval`):**
-  ```text
-  POST http://localhost:8000/api/v1/approvals -> net::ERR_FAILED (CORS) -> falls back to "(Simulated Offline Mode)"
-  Click "Revoke Approval" -> UI Error: "Backend Revocation Endpoint Not Implemented (FE-23 Blocker) — contracts/openapi.yaml does not expose DELETE /approvals/:id."
-  ```
-- **RBAC Direct-URL Leaks (Restricted Routes Accessible Without `403` or Redirect):**
-  - **Researcher (`researcher@example.com`)** can directly open `/campaigns`, `/campaigns/approval`, `/campaigns/outcomes`, `/suppression`, and `/system-health`.
-  - **Campaign Manager (`campaigns@example.com`)** can directly open `/my-leads` and `/system-health`.
-  - **Developer (`developer@example.com`)** can directly open `/my-leads`, `/campaigns`, and `/suppression`.
+### 4. Campaign Approval revoke blocker & RBAC direct-URL access leaks
+- **Approval Revoke (`/campaigns/approval` — Campaign Manager, Admin):** `POST /api/v1/approvals` fails with `net::ERR_FAILED` (CORS) and falls back to offline mode. Clicking **Revoke Approval** shows `"Backend Revocation Endpoint Not Implemented (FE-23 Blocker) — contracts/openapi.yaml does not expose DELETE /approvals/:id."`.
+- **RBAC route leaks (direct URL access without 403 or redirect):**
+  - **Researcher** can open `/campaigns`, `/campaigns/approval`, `/campaigns/outcomes`, `/suppression`, and `/system-health`.
+  - **Campaign Manager** can open `/my-leads` and `/system-health`.
+  - **Developer** can open `/my-leads`, `/campaigns`, and `/suppression`.
